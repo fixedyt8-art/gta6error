@@ -171,7 +171,7 @@
       <!-- Flickering Error Banner -->
       <g class="glitch-banner">
         <rect x="165" y="112" width="270" height="36" rx="4" fill="#0d0618" stroke="#00f0ff" stroke-width="2" filter="url(#neonGlow)" />
-        <text x="300" y="137" font-family="'Courier New', monospace" font-weight="bold" font-size="22" letter-spacing="3" fill="#ff2a85" text-anchor="middle">
+        <text id="banner-text" x="300" y="137" font-family="'Courier New', monospace" font-weight="bold" font-size="22" letter-spacing="3" fill="#ff2a85" text-anchor="middle">
           ERROR 404
         </text>
       </g>
@@ -180,10 +180,48 @@
 
   <!-- Error Message & Action Button -->
   <div class="error-info">
-    <h1>Connection Lost in Vice City</h1>
-    <p>Jo page aap dhoond rahe hain woh move ho chuka hai ya server mein koi technical glitch aa gaya hai.</p>
-    <button class="btn-retry" onclick="location.reload()">Retry Connection</button>
+    <h1 id="error-heading">Connection Lost in Vice City</h1>
+    <p id="error-message">The page you are looking for does not exist, or the link you clicked is invalid.</p>
+    <button class="btn-retry" id="action-btn" onclick="retryAction()">Retry Connection</button>
   </div>
+
+  <script>
+    function checkStatus() {
+      const params = new URLSearchParams(window.location.search);
+      const isOffline = !navigator.onLine || params.get('type') === 'offline';
+
+      const banner = document.getElementById('banner-text');
+      const heading = document.getElementById('error-heading');
+      const message = document.getElementById('error-message');
+      const btn = document.getElementById('action-btn');
+
+      if (isOffline) {
+        banner.textContent = 'NO INTERNET';
+        heading.textContent = 'Network Disconnected';
+        message.textContent = 'Your internet connection is off. Please reconnect to the internet and try again.';
+        btn.textContent = 'Retry Connection';
+      } else {
+        banner.textContent = 'ERROR 404';
+        heading.textContent = 'Connection Lost in Vice City';
+        message.textContent = 'The page you are looking for does not exist, or the link you clicked is invalid.';
+        btn.textContent = 'Go Back Home';
+      }
+    }
+
+    function retryAction() {
+      if (!navigator.onLine) {
+        location.reload();
+      } else if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = 'index.html';
+      }
+    }
+
+    window.addEventListener('online', checkStatus);
+    window.addEventListener('offline', checkStatus);
+    checkStatus();
+  </script>
 
 </body>
 </html>
